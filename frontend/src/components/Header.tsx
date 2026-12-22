@@ -1,117 +1,134 @@
 // components/Header.tsx
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
-
-const cn = (...args: any[]) => args.filter(Boolean).join(" ");
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, Phone, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { navLinks, site, telHref } from "@/lib/site";
+import { Button } from "./ui/button";
 
 export default function Header() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const logoImageUrl = "/images/nd.png";
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { path: "/", name: "Нүүр" },
-    { path: "/about", name: "Бидний тухай" },
-    { path: "/services", name: "Үйлчилгээ" },
-    { path: "/portfolio", name: "Ажлууд" },
-    { path: "/contact", name: "Холбоо барих" },
-  ];
+  // Close the mobile menu on navigation
+  useEffect(() => setIsOpen(false), [router.asPath]);
+
+  const solid = isScrolled || isOpen;
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
+    <header
       className={cn(
-        "fixed top-0 left-0 w-full z-50 transition-all duration-300",
-        "bg-transparent",
-        isScrolled && "bg-gray-900/90 backdrop-blur-md shadow-lg"
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        solid ? "border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl" : "border-b border-transparent"
       )}
     >
-      <div className="container mx-auto px-4 sm:px-6 py-3 md:py-4 flex items-center justify-between">
-        {/* Logo */}
-        <a href="/" className="flex items-center">
-          <img
-            src={logoImageUrl}
-            alt="НоёнДизайн Лого"
-            width={48}
-            height={48}
-            className="mr-2 rounded-full"
-          />
-          <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-red-500 to-red-800 bg-clip-text text-transparent">
-            НОЁН ДИЗАЙН
+      <div className={cn("container flex items-center justify-between transition-all", solid ? "h-16" : "h-20")}>
+        <Link href="/" className="flex items-center gap-3" aria-label="Ноён Дизайн — нүүр хуудас">
+          <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white">
+            <img src="/images/nd.png" alt="" width={40} height={40} className="h-9 w-9 object-contain" />
           </span>
-        </a>
+          <span className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+            НОЁН <span className="text-gradient">ДИЗАЙН</span>
+          </span>
+        </Link>
 
-        {/* Navigation */}
-        <nav className="hidden md:block">
-          <ul className="flex space-x-6">
-            {navLinks.map((link) => (
-              <li key={link.path}>
-                <Link
-                  href={link.path}
-                  className={cn(
-                    "text-gray-300 hover:text-white transition-colors duration-200",
-                    router.pathname === link.path && "text-white font-semibold"
+        <nav className="hidden lg:block" aria-label="Үндсэн цэс">
+          <ul className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
+            {navLinks.map((link) => {
+              const active = router.pathname === link.path;
+              return (
+                <li key={link.path} className="relative">
+                  {active && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-white/10"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    />
                   )}
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
+                  <Link
+                    href={link.path}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative block rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                      active ? "text-white" : "text-gray-400 hover:text-white"
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        {/* Mobile Menu Button */}
-        <div className="md:hidden">
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm" className="hidden sm:inline-flex">
+            <a href={telHref(site.phones[0])}>
+              <Phone className="h-4 w-4" />
+              {site.phones[0].replace("+976 ", "")}
+            </a>
+          </Button>
           <button
-            className="text-gray-300 hover:text-white focus:outline-none"
-            onClick={() => setIsOpen(!isOpen)}
+            type="button"
+            className="grid h-10 w-10 place-items-center rounded-full text-gray-200 hover:bg-white/10 lg:hidden"
+            onClick={() => setIsOpen((v) => !v)}
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav"
+            aria-label={isOpen ? "Цэс хаах" : "Цэс нээх"}
           >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3 }}
-          className="md:hidden bg-gray-900 px-4 pb-4"
-        >
-          <ul className="space-y-2">
-            {navLinks.map((link) => (
-              <li key={link.path}>
-                <Link
-                  href={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    "block py-2 text-base text-gray-300 hover:text-white transition-colors",
-                    router.pathname === link.path && "text-white font-semibold"
-                  )}
-                >
-                  {link.name}
-                </Link>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.nav
+            id="mobile-nav"
+            aria-label="Гар утасны цэс"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-white/[0.06] lg:hidden"
+          >
+            <ul className="container space-y-1 py-4">
+              {navLinks.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    href={link.path}
+                    className={cn(
+                      "block rounded-xl px-4 py-3 text-base font-medium transition-colors",
+                      router.pathname === link.path
+                        ? "bg-white/10 text-white"
+                        : "text-gray-300 hover:bg-white/5 hover:text-white"
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+              <li className="pt-2 sm:hidden">
+                <Button asChild className="w-full">
+                  <a href={telHref(site.phones[0])}>
+                    <Phone className="h-4 w-4" /> Залгах: {site.phones[0]}
+                  </a>
+                </Button>
               </li>
-            ))}
-          </ul>
-        </motion.div>
-      )}
-    </motion.header>
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }
