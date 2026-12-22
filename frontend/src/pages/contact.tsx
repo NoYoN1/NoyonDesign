@@ -1,45 +1,82 @@
 // pages/contact.tsx
-import Layout from "../components/Layout";
-import { motion, } from "framer-motion";
+import { motion } from "framer-motion";
+import { Facebook, Mail, MapPin, Phone } from "lucide-react";
+import Layout from "@/components/Layout";
+import { fadeUp, PageHero, stagger } from "@/components/Section";
+import { site, telHref } from "@/lib/site";
+
 export default function Contact() {
+  const items = [
+    {
+      icon: <Phone className="h-5 w-5" />,
+      label: "Утас",
+      content: site.phones.map((p) => (
+        <a key={p} href={telHref(p)} className="block hover:text-brand-pink">
+          {p}
+        </a>
+      )),
+    },
+    {
+      icon: <Mail className="h-5 w-5" />,
+      label: "И-мэйл",
+      content: (
+        <a href={`mailto:${site.email}`} className="break-all hover:text-brand-pink">
+          {site.email}
+        </a>
+      ),
+    },
+    { icon: <MapPin className="h-5 w-5" />, label: "Хаяг", content: site.address },
+    {
+      icon: <Facebook className="h-5 w-5" />,
+      label: "Facebook",
+      content: (
+        <a href={site.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-brand-pink">
+          facebook.com/noyonungu
+        </a>
+      ),
+    },
+  ];
+
   return (
-    <Layout>
-      <div className="bg-gradient-to-br from-gray-950 via-gray-900 to-black text-white min-h-screen py-36 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="max-w-3xl mx-auto text-center mb-12">
-          <motion.h2
-            initial={{ opacity: 0, y: -20 }}
+    <Layout title="Холбоо барих" description="Ноён Дизайнтай холбогдох утас, и-мэйл, хаяг.">
+      <PageHero eyebrow="Холбоо барих" title="Төслөө" accent="хамтдаа эхлүүлье">
+        Төслийн санаа, үнийн санал эсвэл мэргэжлийн зөвлөгөө авахыг хүсвэл доорх сувгаар холбогдоно уу.
+      </PageHero>
+
+      <section className="pb-24">
+        <div className="container grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <motion.ul initial="hidden" animate="visible" variants={stagger} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            {items.map((item) => (
+              <motion.li key={item.label} variants={fadeUp} className="card flex gap-4 p-6">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-gradient text-white">
+                  {item.icon}
+                </span>
+                <div>
+                  <p className="text-sm text-gray-500">{item.label}</p>
+                  <div className="mt-1 font-semibold text-white">{item.content}</div>
+                </div>
+              </motion.li>
+            ))}
+          </motion.ul>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl sm:text-5xl font-bold mb-4"
+            transition={{ duration: 0.7, delay: 0.3 }}
+            className="card min-h-[420px] overflow-hidden p-2"
           >
-            Холбоо <span className="text-purple-400">барих</span>
-          </motion.h2>
-          <p className="text-lg text-gray-300">
-            Бидэнтэй дараах байдлаар холбогдно уу.
-          </p>
-        </div>
-
-          <ul className="space-y-4 text-lg">
-            <li>📞 Утас: <strong>+976 8981-9988, 9102-0302</strong></li>
-            <li>✉️ И-мэйл: <strong>bg_0830@yahoo.com</strong></li>
-            <li>📍 Хаяг: Өмнөговь, Даланзадгад, EGG towr 1 давхар</li>
-          <li>🔗 Facebook: <a href="https://www.facebook.com/noyonungu" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">facebook.com/noyonungu</a></li>
-          </ul>
-
-          <div className="mt-12">
-              <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2978.1455071225124!2d104.429529!3d43.5717!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3627048af79a4025%3A0xeae859d245681e2c!2sNoyon%20Design%20Khevlel%20Khayag%20Reklam!5e0!3m2!1sen!2smn!4v1717071234567"
-              width="100%"
-              height="450"
+            <iframe
+              title="Ноён Дизайны байршил"
+              src={site.mapEmbed}
+              className="h-full min-h-[400px] w-full rounded-xl grayscale-[30%]"
               style={{ border: 0 }}
-              allowFullScreen={true}
+              allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
-          </div>
+            />
+          </motion.div>
         </div>
-      </div>
+      </section>
     </Layout>
   );
 }

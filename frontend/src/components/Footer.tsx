@@ -1,65 +1,45 @@
 // components/Footer.tsx
 import Link from "next/link";
-import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Mail, MapPin, Phone } from "lucide-react";
+import { navLinks, services, site, telHref } from "@/lib/site";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-  const socialLinks = [
-    { icon: <Facebook className="w-5 h-5" />, url: "https://www.facebook.com/noyonungu", name: "Facebook" },
-    { icon: <Instagram className="w-5 h-5" />, url: "#", name: "Instagram" },
-    { icon: <Twitter className="w-5 h-5" />, url: "#", name: "Twitter" }
-  ];
-
-  const contactInfo = [
-    { icon: <Phone className="w-5 h-5" />, text: "+(976) 8981-9988, 9102-0302" },
-    { icon: <Mail className="w-5 h-5" />, text: "bg_0830@yahoo.com" },
-    { icon: <MapPin className="w-5 h-5" />, text: "Өмнөговь, Даланзадгад, EGG towr 1 давхар" }
-  ];
-
-  const quickLinks = [
-    { name: "Нүүр", url: "/" },
-    { name: "Үйлчилгээ", url: "/services" },
-    { name: "Ажлын үр дүн", url: "/portfolio" },
-    { name: "Бидний тухай", url: "/about" },
-    { name: "Холбоо барих", url: "/contact" }
-  ];
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-900 text-gray-300">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Company Info */}
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white">Ноён Дизайн</h3>
-            <p className="text-gray-400">
-              Хэвлэл, хаяг, рекламын бүх төрлийн үйлчилгээг чанартай, шуурхай хүргэх мэргэжлийн баг.
+    <footer className="relative border-t border-white/[0.06] bg-ink-950">
+      <div className="absolute inset-x-0 top-0 h-px bg-brand-gradient opacity-40" aria-hidden />
+      <div className="container py-16">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+          <div className="space-y-5">
+            <Link href="/" className="flex items-center gap-3">
+              <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-white">
+                <img src="/images/nd.png" alt="" width={44} height={44} className="h-10 w-10 object-contain" />
+              </span>
+              <span className="font-display text-xl font-bold text-white">
+                НОЁН <span className="text-gradient">ДИЗАЙН</span>
+              </span>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-gray-400">
+              Брэндийн өнгө төрхийг санаанаас бодит бүтээл хүртэл хэрэгжүүлдэг дизайн, үйлдвэрлэлийн баг.
             </p>
-            <div className="flex space-x-4">
-              {socialLinks.map((social, index) => (
-                <Link
-                  key={index}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.name}
-                  className="text-gray-400 hover:text-white transition-colors duration-300"
-                >
-                  {social.icon}
-                </Link>
-              ))}
-            </div>
+            <a
+              href={site.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="inline-grid h-10 w-10 place-items-center rounded-full border border-white/10 text-gray-300 transition hover:border-brand-pink hover:bg-brand-pink hover:text-white"
+            >
+              <Facebook className="h-4 w-4" />
+            </a>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h4 className="text-lg font-semibold text-white mb-4">Холбоос</h4>
-            <ul className="space-y-2">
-              {quickLinks.map((link, index) => (
-                <li key={index}>
-                  <Link
-                    href={link.url}
-                    className="text-gray-400 hover:text-white transition-colors duration-300"
-                  >
+            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Цэс</h4>
+            <ul className="space-y-2.5 text-sm">
+              {navLinks.map((link) => (
+                <li key={link.path}>
+                  <Link href={link.path} className="text-gray-400 transition-colors hover:text-white">
                     {link.name}
                   </Link>
                 </li>
@@ -67,47 +47,52 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
-            <h4 className="text-lg font-semibold text-white mb-4">Холбоо барих</h4>
-            <ul className="space-y-3">
-              {contactInfo.map((item, index) => (
-                <li key={index} className="flex items-start space-x-3">
-                  <span className="text-gray-400 mt-0.5">{item.icon}</span>
-                  <span className="text-gray-400">{item.text}</span>
+            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Үйлчилгээ</h4>
+            <ul className="space-y-2.5 text-sm">
+              {services.map((s) => (
+                <li key={s.id}>
+                  <Link href={`/services#${s.id}`} className="text-gray-400 transition-colors hover:text-white">
+                    {s.name}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Newsletter */}
           <div>
-            <h4 className="text-lg font-semibold text-white mb-4">Мэдээлэл хүлээн авах</h4>
-            <p className="text-gray-400 mb-4">
-              Шинээр нэмэгдсэн үйлчилгээ, хямдралын мэдээллүүдийг цаг алдалгүй авахыг хүсвэл:
-            </p>
-            <form className="flex flex-col space-y-3">
-              <input
-                type="email"
-                placeholder="Имэйл хаяг"
-                className="px-4 py-2 bg-gray-800 border border-gray-700 rounded focus:outline-none focus:ring-1 focus:ring-red-500 text-white"
-                required
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded transition-colors duration-300"
-              >
-                Бүртгүүлэх
-              </button>
-            </form>
+            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Холбоо барих</h4>
+            <ul className="space-y-3.5 text-sm text-gray-400">
+              <li className="flex gap-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-pink" />
+                <span>
+                  {site.phones.map((p, i) => (
+                    <span key={p}>
+                      {i > 0 && ", "}
+                      <a href={telHref(p)} className="hover:text-white">
+                        {p}
+                      </a>
+                    </span>
+                  ))}
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-pink" />
+                <a href={`mailto:${site.email}`} className="hover:text-white">
+                  {site.email}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-pink" />
+                <span>{site.address}</span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-gray-800 mt-12 pt-8 text-center">
-          <p className="text-gray-400 text-sm">
-            © {currentYear} NoyonDesign.
-          </p>
+        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-8 text-xs text-gray-500 sm:flex-row">
+          <p>© {year} Ноён Дизайн. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p>Дизайн · Хэвлэл · Гэрэлт хаяг</p>
         </div>
       </div>
     </footer>
